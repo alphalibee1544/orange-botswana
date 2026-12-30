@@ -4,7 +4,7 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from dotenv import load_dotenv
 
-load_dotenv()  # reads .env for local development
+load_dotenv()
 
 app = Flask(__name__, static_folder="static")
 CORS(app)
@@ -12,10 +12,18 @@ CORS(app)
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 
 @app.route("/")
 def index():
-    return send_from_directory("static", "index.html")
+    # Try static/index.html first, then root index.html
+    for candidate in (os.path.join(BASE_DIR, "static", "index.html"),
+                      os.path.join(BASE_DIR, "index.html")):
+        if os.path.isfile(candidate):
+            return send_from_directory(os.path.dirname(candidate),
+                                       os.path.basename(candidate))
+    return "index.html not found. Check repo structure.", 404
 
 
 @app.route("/api/feedback", methods=["POST"])
