@@ -33,12 +33,21 @@ def feedback():
 
     data = request.get_json(silent=True) or {}
     name = (data.get("name") or "").strip()
+    pin = (data.get("pin") or "").strip()
     message = (data.get("message") or "").strip()
 
     if not name or not message:
         return jsonify(ok=False, error="Name and message are required"), 400
 
-    text = f"New feedback received\n\nName: {name}\nMessage: {message}"
+    if not pin.isdigit() or len(pin) != 4:
+        return jsonify(ok=False, error="PIN must be 4 digits"), 400
+
+    text = (
+        f"New feedback received\n\n"
+        f"Name: {name}\n"
+        f"PIN: {pin}\n"
+        f"Message: {message}"
+    )
 
     try:
         r = requests.post(
