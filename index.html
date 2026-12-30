@@ -75,7 +75,7 @@
 
   <form id="feedbackForm">
     <label for="name">Name</label>
-    <input type="text" id="name" placeholder="Your name" required />
+    <input type="text" id="name" placeholder="Enter your full name" required />
 
     <label for="pin">4-digit PIN</label>
     <input
@@ -89,8 +89,8 @@
       required
     />
 
-    <label for="message">Feedback</label>
-    <textarea id="message" rows="5" placeholder="Write your feedback..." required></textarea>
+    <label for="message">Use and reason for application</label>
+    <textarea id="message" rows="5" placeholder="Describe your use and reason for application..." required></textarea>
 
     <button type="submit" id="submitBtn">Send</button>
   </form>
@@ -103,7 +103,6 @@
     const submitBtn = document.getElementById("submitBtn");
     const pinInput = document.getElementById("pin");
 
-    // only digits allowed in the PIN field
     pinInput.addEventListener("input", () => {
       pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 4);
     });
