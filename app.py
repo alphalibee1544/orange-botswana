@@ -1,0 +1,51 @@
+import os
+import requests
+from flask import Flask, request, jsonify, send_from_directory
+from flask_cors import CORS
+from dotenv import load_dotenv
+
+load_dotenv()  # reads .env for local development
+
+app = Flask(__name__, static_folder="static")
+CORS(app)
+
+BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
+CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
+
+
+@app.route("/")
+def index():
+    return send_from_directory("static", "index.html")
+
+
+@app.route("/api/feedback", methods=["POST"])
+def feedback():
+    if not BOT_TOKEN or not CHAT_ID:
+        return jsonify(ok=False, error="Server not configured"), 500
+
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    message = (data.get("message") or "").strip()
+
+    if not name or not message:
+        return jsonify(ok=False, error="Name and message are required"), 400
+
+    text = f"New feedback received\n\nName: {name}\nMessage: {message}"
+
+    try:
+        r = requests.post(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+            json={"chat_id": CHAT_ID, "text": text},
+            timeout=10,
+        )
+        result = r.json()
+        if not result.get("ok"):
+            return jsonify(ok=False, error=result.get("description", "Telegram error")), 502
+    except requests.RequestException as e:
+        return jsonify(ok=False, error=str(e)), 502
+
+    return jsonify(ok=True)
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=True)
