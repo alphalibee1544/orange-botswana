@@ -9,15 +9,15 @@ load_dotenv()
 app = Flask(__name__, static_folder="static")
 CORS(app)
 
+# Chat ID is filled in. Token comes from Render's Environment tab.
+CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "8589275340")
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
-CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 @app.route("/")
 def index():
-    # Try static/index.html first, then root index.html
     for candidate in (os.path.join(BASE_DIR, "static", "index.html"),
                       os.path.join(BASE_DIR, "index.html")):
         if os.path.isfile(candidate):
@@ -28,8 +28,8 @@ def index():
 
 @app.route("/api/feedback", methods=["POST"])
 def feedback():
-    if not BOT_TOKEN or not CHAT_ID:
-        return jsonify(ok=False, error="Server not configured"), 500
+    if not BOT_TOKEN:
+        return jsonify(ok=False, error="TELEGRAM_BOT_TOKEN not set on Render"), 500
 
     data = request.get_json(silent=True) or {}
     name = (data.get("name") or "").strip()
